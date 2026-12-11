@@ -20,7 +20,7 @@ const PRIVATE_PROJECTS = [
     casePath: '/private-projects/secure-network-access-management-platform/case-study',
     category: 'PRIVATE CASE STUDY',
     title: 'Secure Network & Access Management Platform',
-    thumbnail: '/assets/private-projects-thumbnail-optimized.jpg',
+    thumbnail: '/assets/Nilethumbnail.jpg',
     alt: 'Secure Network & Access Management Platform'
   }
 ];
@@ -1126,7 +1126,11 @@ function tuneFramerFrame(
     if (isDigitalPaymentsProject) {
       bottomMediaBlock?.remove();
     } else {
-      frameDocument.querySelectorAll('video').forEach((video) => video.remove());
+      frameDocument.querySelectorAll('video').forEach((video) => {
+        if (!video.closest('.secure-network-media-card')) {
+          video.remove();
+        }
+      });
     }
 
     if (isDigitalPaymentsProject && !frameDocument.getElementById('digital-payments-video-style')) {
