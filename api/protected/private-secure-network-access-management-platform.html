@@ -661,12 +661,9 @@
         if (href.startsWith('/') || href.startsWith('./') || href.startsWith('../')) {
           event.preventDefault();
           event.stopImmediatePropagation();
-          if (event.type === 'pointerdown' || event.detail === 0) {
-            window.top.postMessage({ type: 'portfolio:navigate', href }, window.location.origin);
-          }
+          window.top.postMessage({ type: 'portfolio:navigate', href }, window.location.origin);
         }
       }
-      window.addEventListener('pointerdown', handlePortfolioNavigation, true);
       window.addEventListener('click', handlePortfolioNavigation, true);
     </script></head>
 <body>
@@ -756,7 +753,7 @@
     if (article && heading && !document.querySelector('.secure-network-media-card--top')) {
       const card = document.createElement('div');
       card.className = 'secure-network-media-card secure-network-media-card--top';
-      card.innerHTML = '<video src="/assets/Nilefinal.mp4" autoplay muted loop playsinline aria-label="Secure network project video"></video>';
+      card.innerHTML = '<video src="/assets/Nilefinal.mp4" muted loop playsinline preload="none" aria-label="Secure network project video"></video>';
       heading.insertAdjacentElement('afterend', card);
     }
 
@@ -821,7 +818,7 @@
 
       const bottomCard = document.createElement('div');
       bottomCard.className = 'secure-network-media-card secure-network-media-card--bottom';
-      bottomCard.innerHTML = '<video src="/assets/Nilefinal.mp4" autoplay muted loop playsinline aria-label="Secure network project video"></video>';
+      bottomCard.innerHTML = '<video src="/assets/Nilefinal.mp4" muted loop playsinline preload="none" aria-label="Secure network project video"></video>';
       caseStudy.insertAdjacentElement('afterend', bottomCard);
 
       const button = caseStudy.querySelector('.secure-network-case__button');
@@ -831,6 +828,28 @@
         button.textContent = expanded ? 'Collapse case study' : 'Expand case study';
       });
     }
+
+    document.querySelectorAll('.secure-network-media-card video').forEach((video) => {
+      if (video.dataset.visibilityPlaybackBound) return;
+      video.dataset.visibilityPlaybackBound = 'true';
+      video.preload = 'none';
+
+      if (!('IntersectionObserver' in window)) {
+        video.play().catch((error) => console.error('Unable to play secure network video.', error));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.play().catch((error) => console.error('Unable to play secure network video.', error));
+          } else {
+            entry.target.pause();
+          }
+        });
+      }, { rootMargin: '100px 0px', threshold: 0.1 });
+      observer.observe(video);
+    });
   }
 
   customizeProject();
