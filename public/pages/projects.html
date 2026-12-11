@@ -674,12 +674,9 @@
         if (href.startsWith('/') || href.startsWith('./') || href.startsWith('../')) {
           event.preventDefault();
           event.stopImmediatePropagation();
-          if (event.type === 'pointerdown' || event.detail === 0) {
-            window.top.postMessage({ type: 'portfolio:navigate', href }, window.location.origin);
-          }
+          window.top.postMessage({ type: 'portfolio:navigate', href }, window.location.origin);
         }
       }
-      window.addEventListener('pointerdown', handlePortfolioNavigation, true);
       window.addEventListener('click', handlePortfolioNavigation, true);
     </script></head>
 <body>

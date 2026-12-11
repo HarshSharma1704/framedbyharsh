@@ -41,6 +41,13 @@ function privateProjectApi() {
             return;
           }
 
+          if (body.validateOnly === true) {
+            response.statusCode = 204;
+            response.setHeader('Cache-Control', 'no-store, max-age=0');
+            response.end();
+            return;
+          }
+
           const projectFile = projectFiles[body.project];
           if (!projectFile) {
             response.statusCode = 400;

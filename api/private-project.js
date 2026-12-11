@@ -27,6 +27,12 @@ export default async function handler(request, response) {
     return;
   }
 
+  if (body.validateOnly === true) {
+    response.setHeader('Cache-Control', 'no-store, max-age=0');
+    response.status(204).end();
+    return;
+  }
+
   const projectFile = PROJECT_FILES[body.project];
   if (!projectFile) {
     response.status(400).json({ error: 'Unknown private project' });

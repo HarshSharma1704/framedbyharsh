@@ -1487,6 +1487,22 @@ function App() {
     return result.text();
   }
 
+  async function validatePrivateProjectPassword() {
+    const result = await fetch('/api/private-project', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password, validateOnly: true })
+    });
+
+    if (result.status === 401) {
+      throw new Error('Incorrect password');
+    }
+
+    if (!result.ok) {
+      throw new Error('Unable to unlock project');
+    }
+  }
+
   async function openPrivateCaseStudy(projectId = PRIVATE_PROJECTS[0].id) {
     const project = privateProjectById(projectId);
     if (!project) {
@@ -1549,8 +1565,11 @@ function App() {
         }));
         setPrivateIndexHtml(indexHtml);
       } else {
-        await requestPrivateCaseStudyHtml(PRIVATE_PROJECTS[0].id);
-        setPrivateIndexHtml(await fetchPrivateIndexHtml());
+        const [, indexHtml] = await Promise.all([
+          validatePrivateProjectPassword(),
+          fetchPrivateIndexHtml()
+        ]);
+        setPrivateIndexHtml(indexHtml);
       }
 
       setHasPrivateAccess(true);
@@ -1565,40 +1584,12 @@ function App() {
 
   const finishPrivateFrameTransition = React.useCallback((frame) => {
     const frameDocument = frame.contentDocument;
-    const frameWindow = frameDocument?.defaultView;
-    if (!frameDocument || !frameWindow) {
+    if (!frameDocument?.body) {
       setIsProjectTransitioning(false);
       return;
     }
 
-    const startedAt = window.performance.now();
-    const waitForVisibleImages = () => {
-      if (!frame.isConnected || frame.contentDocument !== frameDocument) {
-        return;
-      }
-
-      const visibleImages = [...frameDocument.images].filter((image) => {
-        const bounds = image.getBoundingClientRect();
-        const styles = frameWindow.getComputedStyle(image);
-        return bounds.width > 0
-          && bounds.height > 0
-          && styles.display !== 'none'
-          && styles.visibility !== 'hidden';
-      });
-      const imagesReady = visibleImages.every((image) => {
-        return image.complete && image.naturalWidth > 0;
-      });
-      const timedOut = window.performance.now() - startedAt >= 5000;
-
-      if (imagesReady || timedOut) {
-        window.requestAnimationFrame(() => setIsProjectTransitioning(false));
-        return;
-      }
-
-      window.setTimeout(waitForVisibleImages, 100);
-    };
-
-    waitForVisibleImages();
+    window.requestAnimationFrame(() => setIsProjectTransitioning(false));
   }, []);
 
   return (
